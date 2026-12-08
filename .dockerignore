@@ -1,0 +1,6 @@
+.git
+.idea
+front
+target
+*.md
+.env

@@ -99,6 +99,7 @@ public class TeamService {
         notificationService.createNotification(user, "mention", title, description);
     }
 
+    @Transactional(readOnly = true)
     public List<TeamMembershipResponse> getMyTeams() {
         // 1. Получаем текущего аутентифицированного пользователя
         User currentUser = userService.getCurrentUserEntity();
@@ -112,6 +113,7 @@ public class TeamService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
     public List<TeamWithMembersResponse> getMyTeamsWithMembers() {
         User currentUser = userService.getCurrentUserEntity();
 

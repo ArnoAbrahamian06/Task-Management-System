@@ -3,32 +3,20 @@ spring:
     name: task-management-system
 
   datasource:
-    url: jdbc:postgresql://84.54.30.160:5432/test_db
-#    url : jdbc:postgresql://localhost:5432/tms_db
-    username: test_user
-    password: 123_psw
-
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/tms_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
     hikari:
-        max-lifetime: 1680000
-
-        connection-timeout: 30000
-
-        idle-timeout: 600000
-
-        minimum-idle: 5
-
-        maximum-pool-size: 10
-
-        connection-test-query: SELECT 1
-
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:10}
+      minimum-idle: ${DB_POOL_MIN_IDLE:5}
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1680000
 
   jpa:
     hibernate:
       ddl-auto: validate
-    show-sql: true
-    properties:
-      hibernate:
-        format_sql: true
+    open-in-view: false
 
   flyway:
     enabled: true
@@ -36,11 +24,17 @@ spring:
     baseline-on-migrate: true
 
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
 
 jwt:
-  secret: ARNOABRAMIANIGORFURSOVLIZALAGEREVA
-  expiration: 86400000  # 24 часа в миллисекундах
+  # Обязательная переменная окружения, значение по умолчанию намеренно не задано.
+  # Ключ для HS256 — минимум 32 символа. Пример генерации: openssl rand -base64 48
+  secret: ${JWT_SECRET}
+  expiration: ${JWT_EXPIRATION_MS:86400000}
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
 
 springdoc:
   api-docs:
@@ -50,4 +44,4 @@ springdoc:
 
 logging:
   level:
-    com.example: DEBUG
+    org.example.tms: INFO

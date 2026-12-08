@@ -104,7 +104,7 @@ export function DashboardView({ onTaskClick }: DashboardViewProps) {
           icon={CheckCircle2}
           label="Completed"
           value={completedTasks}
-          trend={`${Math.round((completedTasks / totalTasks) * 100)}% rate`}
+          trend={`${totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0}% rate`}
           trendUp={true}
           iconColor="text-success"
           iconBg="bg-success/10"

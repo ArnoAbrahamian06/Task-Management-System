@@ -1,12 +1,17 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/tms_db
-    username: postgres
-    password: Arno2006
+    url: jdbc:h2:mem:tms_test;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
 
   jpa:
     hibernate:
-      ddl-auto: validate
+      ddl-auto: create-drop
 
   flyway:
-    enabled: true
+    enabled: false
+
+jwt:
+  secret: test-only-jwt-secret-key-not-for-production-0123456789
+  expiration: 86400000

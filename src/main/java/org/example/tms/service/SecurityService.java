@@ -9,9 +9,11 @@ import org.example.tms.entity.User;
 import org.example.tms.repository.*;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service("securityService")
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class SecurityService {
 
     private final ProjectRepository projectRepository;

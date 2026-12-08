@@ -43,7 +43,12 @@ public class TaskService {
 
         Task task = taskMapper.toEntity(dto, project, assignee);
         task.setCreator(currentUser);
-        return taskMapper.toResponse(taskRepository.save(task));
+        Task saved = taskRepository.save(task);
+
+        project.setTasksCount(project.getTasksCount() + 1);
+        projectRepository.save(project);
+
+        return taskMapper.toResponse(saved);
     }
 
     @Transactional(readOnly = true)
@@ -102,7 +107,15 @@ public class TaskService {
 
     public TaskResponse updateStatus(Long id, TaskStatus status) {
         Task task = getTask(id);
+        TaskStatus previous = task.getStatus();
         task.setStatus(status);
+
+        if (previous != TaskStatus.DONE && status == TaskStatus.DONE) {
+            changeCompletedCount(task.getProject(), 1);
+        } else if (previous == TaskStatus.DONE && status != TaskStatus.DONE) {
+            changeCompletedCount(task.getProject(), -1);
+        }
+
         return taskMapper.toResponse(taskRepository.save(task));
     }
 
@@ -121,7 +134,18 @@ public class TaskService {
     }
 
     public void deleteTask(Long id) {
-        taskRepository.deleteById(id);
+        Task task = getTask(id);
+        Project project = task.getProject();
+        project.setTasksCount(Math.max(0, project.getTasksCount() - 1));
+        if (task.getStatus() == TaskStatus.DONE) {
+            changeCompletedCount(project, -1);
+        }
+        taskRepository.delete(task);
+    }
+
+    private void changeCompletedCount(Project project, long delta) {
+        project.setCompletedCount(Math.max(0, project.getCompletedCount() + delta));
+        projectRepository.save(project);
     }
 
     // Вспомогательные методы

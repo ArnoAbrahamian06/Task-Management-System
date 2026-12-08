@@ -993,7 +993,7 @@ export function AdminView({ initialTab = "users" }: AdminViewProps) {
                     const project = projects.find((p) => p.id === t.projectId)
                     const assignee = users.find((u) => u.id === t.assigneeId)
                     const subtasks = t.subtasks || []
-                    const completedSubtasks = subtasks.filter((s) => s.completed).length
+                    const completedSubtasks = subtasks.filter((s) => s.done).length
 
                     // Filter users based on project's team with robust defaults
                     const team = teams.find((tm) => tm.teamId === project?.teamId) || teams.find((tm) => tm.teamId === "1") || teams[0]
@@ -1646,7 +1646,7 @@ export function AdminView({ initialTab = "users" }: AdminViewProps) {
                     return projectTasks.map((t) => {
                       const assignee = users.find((u) => u.id === t.assigneeId)
                       const subtasks = t.subtasks || []
-                      const completedSubtasks = subtasks.filter((s) => s.completed).length
+                      const completedSubtasks = subtasks.filter((s) => s.done).length
 
                       // Filter users based on project's team with robust defaults
                       const team = teams.find((tm) => tm.teamId === selectedProject.teamId) || teams.find((tm) => tm.teamId === "1") || teams[0]

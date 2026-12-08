@@ -1,43 +1,12 @@
 /**
- * ============================================================
- * TaskFlow API Service
- * ============================================================
+ * Централизованный API-клиент TaskFlow.
  *
- * This module provides a centralized API layer for all data operations.
- * Currently it uses mock data from lib/data.ts, but every function returns
- * a Promise so you can easily swap it for real fetch() calls.
+ * Все обращения к бэкенду идут через fetchJson/fetchToken с базовым URL
+ * из NEXT_PUBLIC_API_BASE_URL. JWT-токен хранится в localStorage и
+ * подставляется в заголовок Authorization автоматически.
  *
- * HOW TO CONNECT YOUR REAL BACKEND:
- * ---------------------------------
- * 1. Set your API base URL below (API_BASE_URL)
- * 2. Replace the body of each function with a fetch() call. Example:
- *
- *    // Before (mock):
- *    export async function getTasks(): Promise<Task[]> {
- *      await delay(100)
- *      return [...mockTasks]
- *    }
- *
- *    // After (real API):
- *    export async function getTasks(): Promise<Task[]> {
- *      const res = await fetch(`${API_BASE_URL}/tasks`, {
- *        headers: getHeaders(),
- *      })
- *      if (!res.ok) throw new Error('Failed to fetch tasks')
- *      return res.json()
- *    }
- *
- * 3. If you need auth tokens, add them in getHeaders():
- *    function getHeaders() {
- *      return {
- *        'Content-Type': 'application/json',
- *        'Authorization': `Bearer ${getToken()}`,
- *      }
- *    }
- *
- * That's it! The rest of the app uses these functions via the
- * TaskContext (lib/task-context.tsx) and will work without any changes.
- * ============================================================
+ * Исключения (работают локально, эндпоинтов на бэкенде пока нет):
+ * addComment и updateSettings — хранят данные в памяти.
  */
 
 import {
@@ -49,11 +18,6 @@ import {
   type AppSettings,
   type Priority,
   type Status,
-  tasks as mockTasks,
-  projects as mockProjects,
-  users as mockUsers,
-  notifications as mockNotifications,
-  defaultSettings as mockSettings,
 } from "./data"
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? ""
@@ -415,7 +379,7 @@ function mapApiUser(user: ApiUserResponse): User {
 let _tasks: Task[] = []
 let _projects: Project[] = []
 let _notifications: Notification[] = []
-let _settings = {
+let _settings: AppSettings = {
   profile: { name: "", email: "", avatar: "", role: "" },
   notifications: {
     emailTaskAssigned: true,
@@ -1013,7 +977,7 @@ export async function getSettings(): Promise<AppSettings | null> {
 
 export async function updateSettings(updates: Partial<AppSettings>): Promise<AppSettings> {
   await delay(100)
-  _settings = { ..._settings, ...updates }
+  _settings = { ..._settings, ...updates } as AppSettings
   return { ..._settings }
 }
 
